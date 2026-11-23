@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- r2r-build:e28aca6f13034298 -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PDS Ltd — Beginner-Friendly Deep Dive (Nov 2026)</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#04080f;--card:#0a1220;--bd:#17233b;--ac:#f0a500;--tx:#e8edf6;--mu:#8a94a6;--fa:#5a6577;--rd:#ff5964;--gr:#37d39b;--bl:#5aa9ff;--pu:#b48cff}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-padding-top:60px}
+body{background:var(--bg);color:var(--tx);font-family:'DM Sans',sans-serif;font-size:15.5px;line-height:1.6}
+nav{position:sticky;top:0;z-index:100;background:rgba(4,8,15,.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--bd)}
+.brand{font-family:Syne;font-weight:800;font-size:14px;padding:9px 16px 0;color:var(--tx)}
+.brand span{color:var(--ac)}
+.tabs{display:flex;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:0 0 auto;background:none;border:none;color:var(--mu);font-family:'JetBrains Mono',monospace;font-size:12.5px;padding:10px 14px 12px;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+.tabs button.on{color:var(--ac);border-bottom-color:var(--ac)}
+@media(min-width:900px){.tabs{justify-content:center}.brand{text-align:center}.tabs button{padding:12px 22px 14px}}
+main{max-width:1100px;margin:auto;padding:14px 16px 60px}
+.panel{display:none}.panel.on{display:block;animation:f .25s}
+@keyframes f{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+h2{font-family:Syne;font-weight:700;font-size:21px;margin:2px 0 2px}
+.desc{color:var(--mu);font-size:14px;margin-bottom:14px}
+h3{font-family:Syne;font-weight:700;font-size:16px;margin-bottom:8px;color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:14px}
+.grid2{display:grid;gap:14px}@media(min-width:850px){.grid2{grid-template-columns:1fr 1fr}}
+.call{border-left:4px solid var(--ac);background:rgba(240,165,0,.08);padding:12px 14px;border-radius:0 10px 10px 0;margin-bottom:14px}
+.call.r{border-color:var(--rd);background:rgba(255,89,100,.08)}.call.g{border-color:var(--gr);background:rgba(55,211,155,.08)}
+.word{font-size:13px;color:var(--mu);background:rgba(90,169,255,.07);border:1px dashed rgba(90,169,255,.35);border-radius:10px;padding:9px 12px;margin-bottom:14px}
+.word b{color:var(--bl)}
+ul.li{padding-left:18px}ul.li li{margin-bottom:8px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:500px;font-size:13.5px}
+th,td{padding:8px 9px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}
+th{color:var(--mu);font-family:'JetBrains Mono',monospace;font-weight:600;font-size:11.5px;text-transform:uppercase}
+td.n,th.n{text-align:right;font-family:'JetBrains Mono',monospace;white-space:nowrap}
+.pos{color:var(--gr)}.neg{color:var(--rd)}.amb{color:var(--ac)}.mu{color:var(--mu)}
+.tag{font-family:'JetBrains Mono',monospace;font-size:10.5px;padding:2px 7px;border-radius:6px;white-space:nowrap}
+.t-h{background:rgba(55,211,155,.15);color:var(--gr)}.t-m{background:rgba(90,169,255,.15);color:var(--bl)}.t-o{background:rgba(180,140,255,.15);color:var(--pu)}
+.t-hi{background:rgba(255,89,100,.15);color:var(--rd)}.t-me{background:rgba(240,165,0,.15);color:var(--ac)}
+.src{font-size:11.5px;color:var(--fa);font-family:'JetBrains Mono',monospace;margin-top:8px}
+.cbox{position:relative;height:260px}
+.chk{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--bd);font-size:14px}
+.chk b{font-family:'JetBrains Mono',monospace;font-size:13px;text-align:right}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+.bdg{font-family:'JetBrains Mono',monospace;font-size:11.5px;padding:5px 10px;border-radius:20px;border:1px solid}
+.b-am{color:var(--ac);border-color:var(--ac)}.b-gr{color:var(--gr);border-color:var(--gr)}.b-rd{color:var(--rd);border-color:var(--rd)}.b-bl{color:var(--bl);border-color:var(--bl)}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+@media(min-width:700px){.kpis{grid-template-columns:repeat(4,1fr)}}
+.kpi{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px}
+.kpi .l{font-size:11px;color:var(--mu);font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.4px}
+.kpi .v{font-family:'JetBrains Mono',monospace;font-size:19px;font-weight:600;margin-top:3px}
+.kpi .n{font-size:12px;color:var(--fa)}
+.next{display:block;width:100%;margin-top:6px;background:var(--card);border:1px solid var(--ac);color:var(--ac);font-family:'JetBrains Mono',monospace;font-size:13px;padding:12px;border-radius:12px;cursor:pointer}
+a{color:var(--bl)}
+</style>
+</head>
+<body>
+<nav>
+<div class="brand">PDS Ltd <span>· Deep Dive · Nov 2026</span></div>
+<div class="tabs" id="tabs">
+<button class="on" data-t="snap">Snapshot</button>
+<button data-t="theme">1 Theme</button>
+<button data-t="growth">2 Growth</button>
+<button data-t="val">3 Valuation</button>
+<button data-t="prom">4 Promoter</button>
+<button data-t="risk">5 Risks</button>
+<button data-t="mom">6 Momentum</button>
+<button data-t="srcs">Sources</button>
+</div>
+</nav>
+
+<main>
+
+<!-- SNAPSHOT -->
+<section class="panel on" id="snap">
+<h2>The short version</h2>
+<p class="desc">NSE: PDSL · Data as of 20–23 Nov 2026 · Source: StockScans</p>
+<div class="badges">
+<span class="bdg b-gr">RECORD QUARTER</span>
+<span class="bdg b-gr">DEBT-FREE (NET CASH)</span>
+<span class="bdg b-bl">STRONG UPTREND (STAGE 2)</span>
+<span class="bdg b-rd">THIN MARGINS + ACCOUNTING FLAGS</span>
+</div>
+<div class="call"><b>In plain words:</b> PDS is a "middleman" for clothes. Big shops like Walmart, Target and Primark tell PDS what they want to sell. PDS designs it, finds the right factory (mostly in Bangladesh, India and China), checks quality and ships it. Sales are huge, but PDS keeps only about ₹1.4 of profit from every ₹100 of sales. After a tough FY26, profit is now rising fast, the company has paid off its net debt, and it just won its biggest-ever contract. The catch: the group is very complicated (140+ companies), and a forensic check found some accounting points to watch.</div>
+
+<div class="kpis">
+<div class="kpi"><div class="l">Share price</div><div class="v">₹408</div><div class="n">1-year range ₹246 – ₹425</div></div>
+<div class="kpi"><div class="l">Company value</div><div class="v">₹5,777 Cr</div><div class="n">All shares × price (market cap)</div></div>
+<div class="kpi"><div class="l">Sales, last 12 months</div><div class="v">₹14,568 Cr</div><div class="n pos">Up 11.5% from a year ago</div></div>
+<div class="kpi"><div class="l">Profit, last 12 months</div><div class="v amb">₹208 Cr</div><div class="n">Only ₹1.4 kept per ₹100 of sales</div></div>
+<div class="kpi"><div class="l">Operating profit per ₹100 sales</div><div class="v amb">₹3.3</div><div class="n">EBITDA margin; normal for a trading middleman</div></div>
+<div class="kpi"><div class="l">Price ÷ profit</div><div class="v">44.4x</div><div class="n">P/E; 5-yr typical 33.6x</div></div>
+<div class="kpi"><div class="l">Pending orders</div><div class="v pos">₹5,670 Cr</div><div class="n">Order book, Oct 2026; up 13%</div></div>
+<div class="kpi"><div class="l">Owner family's share</div><div class="v">61.36%</div><div class="n">Promoter; no shares pledged</div></div>
+</div>
+
+<div class="card"><h3>What does the company do?</h3>
+<p>PDS doesn't run a shop, and it owns only a few factories. It sits <b>between global clothing retailers and thousands of factories in Asia</b>. It designs clothes, picks the right factory, manages quality and delivery, and sometimes finances the factory too. The retailer gets one trusted supplier instead of having to manage 20 factories itself.</p>
+<p style="margin-top:8px">It has two businesses: <b>Sourcing</b> (the middleman work, about 95% of sales) and <b>Manufacturing</b> (its own factories in Bangladesh and India, about 5–8%).</p></div>
+
+<div class="card"><h3>Report card: the 6 areas</h3>
+<div class="chk"><span>1 · Theme (is the industry trend helping?)</span><b class="pos">Yes: tariffs and disruption help middlemen</b></div>
+<div class="chk"><span>2 · Growth (sales and profit)</span><b class="pos">Strong rebound this year</b></div>
+<div class="chk"><span>3 · Valuation (is the price fair?)</span><b class="amb">A bit above its usual level</b></div>
+<div class="chk"><span>4 · Promoter (the owners)</span><b class="pos">High stake (61%), no pledge</b></div>
+<div class="chk"><span>5 · Risks</span><b class="neg">Medium–High: thin margins, complex group</b></div>
+<div class="chk"><span>6 · Momentum (price trend)</span><b class="pos">Stage 2, near its 1-year high</b></div>
+</div>
+
+<div class="card"><h3>Sales keep rising; profit per ₹100 is thin</h3>
+<div class="cbox"><canvas id="c1"></canvas></div>
+<div class="src">Blue bars = yearly sales (₹ Cr). Amber line = operating profit per ₹100 of sales (EBITDA margin). Source: StockScans.</div></div>
+
+<div class="card"><h3>Latest quarter: Jul–Sep 2026 (Q2 FY27), the best in its history</h3>
+<div class="tw"><table><tr><th>₹ Crore</th><th class="n">Jul–Sep 26</th><th class="n">Apr–Jun 26</th><th class="n">Jul–Sep 25</th><th class="n">vs last year</th></tr>
+<tr><td>Sales</td><td class="n">4,432</td><td class="n">3,444</td><td class="n">3,419</td><td class="n pos">+30%</td></tr>
+<tr><td>Operating profit (EBITDA)</td><td class="n">153</td><td class="n">96</td><td class="n">103</td><td class="n pos">+49%</td></tr>
+<tr><td>Kept per ₹100 of sales</td><td class="n">₹3.45</td><td class="n">₹2.79</td><td class="n">₹3.01</td><td class="n pos">higher</td></tr>
+<tr><td>Final profit (PAT)</td><td class="n">70</td><td class="n">29</td><td class="n">48</td><td class="n pos">+44%</td></tr>
+<tr><td>Profit per share (EPS)</td><td class="n">₹3.01</td><td class="n">₹1.33</td><td class="n">₹2.13</td><td class="n pos">+41%</td></tr>
+</table></div>
+<p style="margin-top:8px;font-size:14px"><b>Takeaway:</b> sales and profit both jumped, mainly because US customers are finally ordering in volume. Management still calls the environment "tough" and is staying careful.</p>
+<div class="src">Source: results declared 5 Nov 2026; Q2 FY27 earnings call.</div></div>
+<button class="next" data-go="theme">Next: 1 · Theme →</button>
+</section>
+
+<!-- THEME -->
+<section class="panel" id="theme">
+<h2>1 · Theme: which trends help it?</h2>
+<p class="desc">A "theme" is a big trend in the economy that brings the company more business.</p>
+<div class="call g"><b>The big idea:</b> When the world is calm, retailers stick with their old suppliers. When there is <b>disruption</b> (tariffs, wars, a supplier going bust), they look for a safe, flexible middleman who can switch factories and countries quickly. That is PDS's business. Founder-family member Pallak Seth: disruption "causes an opportunity for us."</div>
+
+<div class="card"><h3>Trends working in its favour</h3>
+<ul class="li">
+<li><span class="tag t-h">OUTSOURCING</span> <b>Retailers handing over their whole buying job ("Sourcing-as-a-Service").</b> Instead of running their own buying offices, big chains pay PDS to do it. PDS just signed a 5-year deal to manage <b>~$550 million a year</b> of buying for France's second-largest clothing retailer.</li>
+<li><span class="tag t-h">USA</span> <b>US retailers are reshuffling suppliers</b> because of tariffs. 7 of the top 10 US retailers (Walmart, Target, Kohl's, T.J. Maxx, CVS and others) have now opened accounts with PDS. US sales grew 54% last quarter.</li>
+<li><span class="tag t-m">INDIA TRADE DEALS</span> The UK–India free-trade deal removes an 8–12% import tax on Indian clothes sold in the UK. PDS's Tirupur factory (Knit Gallery) is well placed to benefit.</li>
+<li><span class="tag t-m">"ASSET-LIGHT"</span> PDS doesn't need to build factories to grow. Management: "factories is a commodity". It simply adds more partner factories, so growth needs little money.</li>
+<li><span class="tag t-o">AI TOOLS</span> Its China unit grew sales "manyfold" with almost the same team by using AI tools. A company-wide AI and digital programme (Project PULSE) is under way.</li>
+</ul></div>
+
+<div class="card"><h3>Trends working against it</h3>
+<p>Customers are cautious and placing smaller orders. Big customers can fail: Gerry Weber went bankrupt, and Matalan cut its orders from ~$140M to ~$70M. More than half of PDS's sourcing comes from <b>Bangladesh</b>, so trouble there (politics, labour) hits hard. US tariffs can also swing orders around from quarter to quarter.</p></div>
+
+<div class="card"><h3>Its 2 businesses (Apr–Sep 2026)</h3>
+<div class="cbox"><canvas id="c2"></canvas></div>
+<div class="tw" style="margin-top:10px"><table><tr><th>Business</th><th>In simple words</th><th class="n">Sales ₹Cr (H1)</th><th class="n">Growth</th><th class="n">Profit per ₹100 (EBIT)</th></tr>
+<tr><td>Sourcing</td><td>The middleman business: design, factory-finding, delivery</td><td class="n">7,542</td><td class="n pos">+25%</td><td class="n">₹2.3</td></tr>
+<tr><td>Manufacturing</td><td>Its own factories in Bangladesh and India</td><td class="n">452</td><td class="n">~Flat</td><td class="n">₹5.8</td></tr>
+</table></div>
+<div class="src">Source: Q2 FY27 earnings call (half-year Apr–Sep 2026). EBIT = profit before interest and tax.</div></div>
+<button class="next" data-go="growth">Next: 2 · Growth →</button>
+</section>
+
+<!-- GROWTH -->
+<section class="panel" id="growth">
+<h2>2 · Growth: sales vs profit</h2>
+<p class="desc">Is the company getting bigger, and is profit keeping up?</p>
+<div class="call"><b>The story:</b> Sales nearly doubled in 5 years (₹8,828 Cr in FY22 to ₹14,568 Cr now). But profit fell from ₹327 Cr (FY23) to ₹178 Cr (FY26). Why? PDS spent heavily starting ~20 new businesses, some failed, and the Ted Baker brand lost money. Now it has <b>stopped starting new ventures, closed weak ones</b>, and profit is climbing back: up 44% in the last 6 months.</div>
+<div class="word"><b>Word help:</b> <b>EBITDA</b> = profit from running the business, before interest, tax and wear-and-tear of machines. <b>PAT</b> = final profit. <b>Free cash flow</b> = actual cash left after paying for new equipment. <b>GMV</b> = total value of goods PDS handles, including deals where it only earns a fee.</div>
+
+<div class="card"><h3>5 years in numbers (₹ Crore)</h3>
+<div class="tw"><table><tr><th></th><th class="n">FY22</th><th class="n">FY23</th><th class="n">FY24</th><th class="n">FY25</th><th class="n">FY26</th><th class="n">Last 12M</th></tr>
+<tr><td>Sales</td><td class="n">8,828</td><td class="n">10,577</td><td class="n">10,373</td><td class="n">12,578</td><td class="n">13,110</td><td class="n">14,568</td></tr>
+<tr><td>Operating profit (EBITDA)</td><td class="n">327</td><td class="n">459</td><td class="n">392</td><td class="n">457</td><td class="n">385</td><td class="n">481</td></tr>
+<tr><td>Profit per ₹100 sales</td><td class="n">₹3.7</td><td class="n">₹4.3</td><td class="n">₹3.8</td><td class="n">₹3.6</td><td class="n">₹2.9</td><td class="n">₹3.3</td></tr>
+<tr><td>Final profit (PAT)</td><td class="n">293</td><td class="n">327</td><td class="n">203</td><td class="n">241</td><td class="n">178</td><td class="n">208</td></tr>
+<tr><td>Profit per share (EPS ₹)</td><td class="n">19.1</td><td class="n">20.3</td><td class="n">11.0</td><td class="n">11.4</td><td class="n">7.9</td><td class="n">9.2</td></tr>
+<tr><td>Free cash flow</td><td class="n">369</td><td class="n">478</td><td class="n">27</td><td class="n neg">−127</td><td class="n pos">745</td><td class="n">—</td></tr>
+<tr><td>Return on capital (ROCE)</td><td class="n">21.2%</td><td class="n">24.2%</td><td class="n">15.2%</td><td class="n">13.8%</td><td class="n">11.6%</td><td class="n">13.6%</td></tr>
+</table></div>
+<p style="margin-top:8px;font-size:14px"><b>Note:</b> profit per share is lower than total profit suggests, because a big slice of profit belongs to partners in subsidiaries, not to PDS shareholders (see Risks). New shares were also issued through a QIP fund-raise.</p>
+<div class="src">Source: StockScans annual financials.</div></div>
+
+<div class="card"><h3>Orders and new contracts</h3>
+<ul class="li">
+<li>Pending orders: <b>₹5,670 Cr</b> (Oct 2026), up 13%.</li>
+<li><b>French retailer deal:</b> 5 years, ~$550M of buying a year. Year-one revenue is estimated at about ₹2,000 Cr, and <i>none of it is in the numbers yet</i>.</li>
+<li>Another US Sourcing-as-a-Service contract was signed earlier this year. New mandates worth ~$330M a year were won in Apr–Jun 2026.</li>
+<li>How the fee model pays (management's numbers): on ₹1,700 Cr of goods handled, PDS earned ~₹42 Cr revenue (2.5%) and ~₹10 Cr profit before tax (25% of that revenue), with almost no money tied up.</li>
+<li>Marks &amp; Spencer: a ~$100M opportunity was discussed (not yet a contract).</li>
+</ul></div>
+
+<div class="card"><h3>What could push profit higher</h3>
+<div class="tw"><table><tr><th>What</th><th>What management said</th><th>When</th><th>Confidence</th></tr>
+<tr><td>French retailer contract ramps up</td><td>Commissioned now; opens a market where PDS had almost no business</td><td>From Oct–Dec 2026</td><td><span class="tag t-h">HIGH</span></td></tr>
+<tr><td>US accounts grow bigger</td><td>US could become 40–50% of PDS in 4–5 years; each account takes 2–3 years to scale</td><td>FY27–FY30</td><td><span class="tag t-h">HIGH</span></td></tr>
+<tr><td>Less money spent on new ventures</td><td>Cut from ₹168 Cr (FY25) to ~₹80 Cr target in FY27, then ₹40–50 Cr a year</td><td>FY27–28</td><td><span class="tag t-h">HIGH</span></td></tr>
+<tr><td>Ted Baker fixed or sold</td><td>Losses cut from ₹30 Cr to ₹11 Cr in 6 months; "action within this financial year"</td><td>By Mar 2027</td><td><span class="tag t-m">MEDIUM</span></td></tr>
+<tr><td>Factories earn more (Busana deal)</td><td>Indonesian partner brings premium customers (Hugo Boss, Uniqlo, Lululemon) to its Bangladesh plant</td><td>Next few quarters</td><td><span class="tag t-m">MEDIUM</span></td></tr>
+<tr><td>Cost-saving programme (BCG / PULSE)</td><td>Targets ₹40–50 Cr a year of buying savings, plus similar savings in running costs</td><td>FY27–28</td><td><span class="tag t-m">MEDIUM</span></td></tr>
+<tr><td>UK–India trade deal</td><td>Biggest UK customer already working on shifting supply to India</td><td>1–2 years</td><td><span class="tag t-o">BONUS</span></td></tr>
+</table></div>
+<div class="src">Source: earnings calls Q4 FY26, Q1 FY27, Q2 FY27; StockScans growth catalysts. "Confidence" is this report's opinion.</div></div>
+
+<div class="card"><h3>Is management keeping its word?</h3>
+<div class="tw"><table><tr><th>Promise</th><th>Target</th><th>So far</th><th>Verdict</th></tr>
+<tr><td>Sales growth FY27</td><td>Said "mid-single-digit" in May; now "mid-teens"</td><td>+23% (Apr–Sep)</td><td class="pos">✓ Beating it</td></tr>
+<tr><td>Operating profit per ₹100</td><td>+0.5 to +0.75 a year</td><td>+0.77 (Apr–Sep)</td><td class="pos">✓ Yes</td></tr>
+<tr><td>Ted Baker loss capped</td><td>No more than $2–3M for the year</td><td>~₹11 Cr in 6 months</td><td class="amb">On track, just</td></tr>
+<tr><td>Ted Baker deal with ABG</td><td>"Next 4–6 weeks" (May 2026)</td><td>Still unresolved in Nov</td><td class="neg">✗ Delayed</td></tr>
+<tr><td>Cash tied up in operations</td><td>~4 days</td><td>−5 days (better than target)</td><td class="pos">✓ Yes</td></tr>
+<tr><td>Old "555" goal</td><td>A past long-term target</td><td>Management stopped giving a date</td><td class="amb">Quietly dropped</td></tr>
+</table></div></div>
+<button class="next" data-go="val">Next: 3 · Valuation →</button>
+</section>
+
+<!-- VALUATION -->
+<section class="panel" id="val">
+<h2>3 · Valuation: is the price fair?</h2>
+<p class="desc">Comparing the share price with what the company earns.</p>
+<div class="word"><b>Word help:</b> <b>P/E</b> = share price ÷ profit per share. 44x means you pay ₹44 for every ₹1 of yearly profit. <b>EV/EBITDA</b> = company value (including debt) ÷ operating profit. <b>Cash yield</b> = spare cash the business produced ÷ company value.</div>
+<div class="call"><b>In short:</b> At 44x profit, the stock is priced <b>above its own 5-year average (34x)</b>. The market is already expecting the profit recovery to continue. The big plus is a very high cash yield (12.9%), boosted by a one-time release of cash in FY26.</div>
+
+<div class="card"><h3>Today vs its own past</h3>
+<div class="tw"><table><tr><th>Measure</th><th class="n">Now</th><th class="n">3-yr typical</th><th class="n">5-yr typical</th><th class="n">Industry</th></tr>
+<tr><td>Price ÷ profit (P/E)</td><td class="n">44.4x</td><td class="n">40.1x</td><td class="n">33.6x</td><td class="n">24.0x</td></tr>
+<tr><td>Value ÷ operating profit (EV/EBITDA)</td><td class="n">11.9x</td><td class="n">12.1x</td><td class="n">12.1x</td><td class="n">10.9x</td></tr>
+<tr><td>Price ÷ book value (P/B)</td><td class="n">3.2x</td><td class="n">2.8x</td><td class="n">2.8x</td><td class="n">1.6x</td></tr>
+<tr><td>Cash yield (FCF yield)</td><td class="n">12.9%</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
+<tr><td>Dividend yield</td><td class="n">0.4%</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
+</table></div>
+<p style="margin-top:8px;font-size:14px">On EV/EBITDA the stock is priced about at its normal level. P/E looks higher because a lot of profit goes to subsidiary partners and to interest, so less reaches the shareholder.</p></div>
+
+<div class="card"><h3>P/E over the last 1.6 years</h3><div class="cbox"><canvas id="c3"></canvas></div>
+<div class="src">Range 29x–52x; typical 42x (dashed). Only ~1.6 years of history on file.</div></div>
+
+<div class="card"><h3>Compared with others</h3>
+<p style="font-size:14px;margin-bottom:8px">There is no close listed Indian rival doing global clothing sourcing. StockScans groups PDS with general "service" companies, so the comparison below is only rough.</p>
+<div class="tw"><table><tr><th>Company</th><th class="n">Value ₹Cr</th><th class="n">P/E</th><th class="n">EV/EBITDA</th><th class="n">Profit per ₹100</th><th class="n">ROCE</th><th class="n">1-yr return</th></tr>
+<tr style="background:rgba(240,165,0,.07)"><td><b>PDS</b></td><td class="n">5,777</td><td class="n">44x</td><td class="n">12x</td><td class="n">₹3.3</td><td class="n">13.6%</td><td class="n">+0%</td></tr>
+<tr><td>BLS International</td><td class="n">9,173</td><td class="n">13x</td><td class="n">9x</td><td class="n">₹26.4</td><td class="n">29.1%</td><td class="n neg">−31%</td></tr>
+<tr><td>CMS Info Systems</td><td class="n">3,256</td><td class="n">11x</td><td class="n">5x</td><td class="n">₹25.3</td><td class="n">17.4%</td><td class="n neg">−43%</td></tr>
+<tr><td>Team Lease</td><td class="n">1,558</td><td class="n">12x</td><td class="n">10x</td><td class="n">₹1.3</td><td class="n">18.9%</td><td class="n neg">−39%</td></tr>
+<tr><td>Peer median</td><td class="n">3,110</td><td class="n">18x</td><td class="n">13x</td><td class="n">₹20.0</td><td class="n">17.1%</td><td class="n">−35%</td></tr>
+</table></div>
+<div class="src">Source: StockScans peers ("Services Others"). Team Lease is the closest in business model (thin margin, high volume).</div></div>
+
+<div class="card"><h3>What could the share be worth by FY28? (my estimate)</h3>
+<div class="cbox"><canvas id="c4"></canvas></div>
+<div class="tw" style="margin-top:10px"><table><tr><th>Scenario</th><th>What happens</th><th class="n">Profit/share</th><th class="n">P/E used</th><th class="n">Value/share</th></tr>
+<tr><td class="neg">Bad case</td><td>Sales ₹16,000 Cr; profit stays at ₹1.4 per ₹100; partners keep 35%</td><td class="n">₹10</td><td class="n">25x</td><td class="n">~₹260</td></tr>
+<tr><td class="amb">Middle case</td><td>Sales ₹17,300 Cr (mid-teens growth); profit ₹2.0 per ₹100; partners' share 28%</td><td class="n">₹18</td><td class="n">30x</td><td class="n">~₹530</td></tr>
+<tr><td class="pos">Good case</td><td>Sales ₹18,500 Cr (French deal adds a lot); profit ₹2.5 per ₹100; partners' share back to 25%</td><td class="n">₹24.5</td><td class="n">35x</td><td class="n">~₹860</td></tr>
+</table></div>
+<p class="src">These are MY ESTIMATES, not company guidance. Uses 14.15 Cr shares. P/E range is set around the 5-year typical 34x. Management's own 2–3 year goal is profit "closer to ₹3 per ₹100 of sales". Today's price is ₹408.</p></div>
+<button class="next" data-go="prom">Next: 4 · Promoter →</button>
+</section>
+
+<!-- PROMOTER -->
+<section class="panel" id="prom">
+<h2>4 · Promoter: who runs it?</h2>
+<p class="desc">The "promoter" is the founding family that controls the company.</p>
+<div class="grid2">
+<div class="card"><h3>The Seth family</h3>
+<ul class="li">
+<li>Founded by <b>Deepak Kumar Seth</b>. His son <b>Pallak Seth</b> (Vice Chairman) leads strategy and customer relationships (he speaks on every earnings call).</li>
+<li>Day-to-day running is with professional managers: Group CEO <b>Sanjay Jain</b>.</li>
+<li><b>Track record:</b> grew PDS from a small trading firm into a global sourcing company handling ~₹20,000 Cr of goods a year. The weak spot was starting too many new ventures in FY23–25, which they are now cutting back.</li>
+<li>The family's pay is drawn from subsidiaries, not from the listed parent company (forensic note).</li>
+</ul></div>
+<div class="card"><h3>Ownership</h3>
+<div class="chk"><span>Family stake</span><b>61.36%, steady</b></div>
+<div class="chk"><span>Shares pledged for loans</span><b class="pos">0% ✓</b></div>
+<div class="chk"><span>Family selling?</span><b class="pos">No sales in the last 12 months</b></div>
+<div class="chk"><span>Company's staff trust (ESOP)</span><b class="pos">Bought ~42,000 shares at ~₹356 in Sep 2026</b></div>
+<div class="chk"><span>Big outside investors</span><b>Sanjiv Shah 5.4%, ICICI Pru Hybrid 2.7%, Mukul Agrawal 2.4%</b></div>
+<p class="mu" style="font-size:13.5px;margin-top:8px">A 61% family stake with no pledging means the owners' wealth is tied directly to the share price, which is a good sign.</p></div>
+</div>
+
+<div class="card"><h3>Who owns the rest (% of shares)</h3><div class="cbox"><canvas id="c5"></canvas></div>
+<div class="src">Big funds own very little: foreign funds 4.1% and Indian funds 4.8%. Most of the free float is held by individuals (29.7%). Low fund ownership means more room for funds to buy if results keep improving, but also thinner trading.</div></div>
+
+<div class="call r"><b>Governance points to watch</b> (StockScans forensic check):
+<ul class="li" style="margin-top:6px">
+<li>The software "audit trail" (a log of who changed what in the accounts) was <b>not switched on</b> for the parent company for 3 years running (FY24–26).</li>
+<li>The RBI found a foreign-exchange rule breach (money going out and coming back in a "round trip", 2016–19). It was settled for a ₹5.24 lakh fee in Aug 2025.</li>
+<li>The group has <b>140+ companies</b>, and 8 small subsidiaries were not audited (certified by management).</li>
+<li>Cash flow jumped from −₹37 Cr to +₹781 Cr in one year while profit fell, and management did not fully explain the swing.</li>
+<li>Small exchange fines for late filings in past years.</li>
+</ul>
+<p style="margin-top:6px"><b>On the positive side:</b> 7 years of clean ("unqualified") audit opinions and no promoter pledging.</p></div>
+<button class="next" data-go="risk">Next: 5 · Risks →</button>
+</section>
+
+<!-- RISKS -->
+<section class="panel" id="risk">
+<h2>5 · Risks: what could go wrong?</h2>
+<p class="desc">Biggest risks first.</p>
+<div class="card"><div class="tw"><table><tr><th>Risk</th><th>In simple words</th><th>Level</th></tr>
+<tr><td>Wafer-thin margins</td><td>PDS keeps ~₹1.4 of every ₹100 of sales. A small cost rise or a lost customer can wipe out a big chunk of profit.</td><td><span class="tag t-hi">HIGH</span></td></tr>
+<tr><td>Complex group and accounting</td><td>140+ companies, the audit-trail gap, the FEMA breach, an unexplained cash swing. Harder for outsiders to check.</td><td><span class="tag t-hi">HIGH</span></td></tr>
+<tr><td>Profit going to partners</td><td>About 39% of profit belongs to minority partners in subsidiaries (normally 20–25%). Management expects it to fall back to ~25% in 2–3 quarters.</td><td><span class="tag t-me">MEDIUM</span></td></tr>
+<tr><td>Ted Baker</td><td>Still losing money; the deal with brand owner ABG is still unresolved.</td><td><span class="tag t-me">MEDIUM</span></td></tr>
+<tr><td>Bangladesh dependence</td><td>Over half of sourcing comes from there. Unrest or strikes would disrupt supply.</td><td><span class="tag t-me">MEDIUM</span></td></tr>
+<tr><td>Customer bankruptcies</td><td>Gerry Weber went bust and Matalan halved its orders. (PDS lost no money on unpaid bills.)</td><td><span class="tag t-me">MEDIUM</span></td></tr>
+<tr><td>Tariffs and currency</td><td>US tariff changes can shift orders suddenly. Costs and sales are in many currencies.</td><td><span class="tag t-me">MEDIUM</span></td></tr>
+<tr><td>Factory slowdown</td><td>Own-factory profit fell to ₹2.8 per ₹100 this quarter (from ~₹8) after a management change.</td><td><span class="tag t-me">LOW–MED</span></td></tr>
+<tr><td>"Paper" profits</td><td>FY26 other income included ₹32 Cr of non-cash gains on venture investments.</td><td><span class="tag t-me">LOW</span></td></tr>
+</table></div></div>
+
+<div class="card"><h3>Credit rating: how safe are its loans?</h3>
+<div class="word" style="margin-bottom:10px"><b>Word help:</b> a credit rating is like a credit score for a company. It tells banks how safe it is to lend to the company.</div>
+<div class="chk"><span>Bank-loan credit rating</span><b class="mu">NOT FOUND</b></div>
+<div class="chk"><span>CRISIL's role</span><b>Monitoring agency for its QIP money; ESG rating</b></div>
+<p style="margin-top:10px;font-size:14px">No bank-loan credit rating for PDS showed up in StockScans filings or a web search. CRISIL appears only as the agency checking how the QIP (fund-raise) money is used, and as an ESG rater. </p></div>
+
+<div class="call g"><b>Balance sheet is now strong:</b> PDS went from <b>₹495 Cr net debt (FY25)</b> to <b>₹154 Cr net cash (Sep 2026)</b>, meaning more cash than loans. Cash tied up in daily operations is now negative (−5 days): customers and financing pay PDS before it pays factories. It also prepaid a ₹35 Cr loan early. The interim dividend was raised 33% to ₹2.2.</div>
+<button class="next" data-go="mom">Next: 6 · Momentum →</button>
+</section>
+
+<!-- MOMENTUM -->
+<section class="panel" id="mom">
+<h2>6 · Momentum: is it in Stage 2?</h2>
+<p class="desc">Stage 2 means the price is in a healthy uptrend.</p>
+<div class="word"><b>Word help:</b> a <b>200-day average (200-DMA)</b> is the average price over the last 200 trading days. It shows the long-term direction. The <b>50-DMA</b> shows the short-term direction. <b>RSI</b> runs from 0 to 100 and shows buying strength: above 60 is strong, above 70 may be overheated.</div>
+<div class="call g"><b>Answer: Yes, clearly in Stage 2.</b> The price is above all its key averages, just 4% below its 1-year high, and buying strength is healthy (RSI 64).<br><br>
+👉 A close <b>above ₹425</b> (the 1-year high) would be a fresh breakout.<br>
+👉 The first support is around <b>₹360</b> (the 50- and 100-day averages). A fall below <b>~₹332</b> (200-day) would weaken the trend.</div>
+
+<div class="card"><h3>Checklist (20 Nov 2026)</h3>
+<div class="chk"><span>Price (₹408) above 200-day average (₹332)?</span><b class="pos">✓ Yes, 23% above</b></div>
+<div class="chk"><span>Price above 50-day (₹360) and 100-day (₹361) averages?</span><b class="pos">✓ Yes, 13% above</b></div>
+<div class="chk"><span>50-day average above 200-day average?</span><b class="pos">✓ Yes</b></div>
+<div class="chk"><span>200-day average rising?</span><b class="pos">✓ Likely (price up 39% in 6 months)</b></div>
+<div class="chk"><span>At least 30% above the 1-year low (₹246)?</span><b class="pos">✓ Yes, 66% above</b></div>
+<div class="chk"><span>Within 25% of the 1-year high (₹425)?</span><b class="pos">✓ Yes, 4% below</b></div>
+<div class="chk"><span>Buying strength (RSI)</span><b class="pos">64, strong but not overheated</b></div>
+<div class="chk"><span>Small note</span><b class="amb">50-DMA just under 100-DMA (₹360 vs ₹361), still catching up</b></div>
+</div>
+
+<div class="card"><h3>How the stock did vs Nifty 50</h3><div class="cbox"><canvas id="c6"></canvas></div>
+<div class="src">The stock fell 61% from Nov 2023 to Mar 2026 and is still 37% below its 5-year high. The bounce since March (+39% in 6 months, +22% in 1 month) came with the profit recovery.</div></div>
+<button class="next" data-go="srcs">Next: Sources →</button>
+</section>
+
+<!-- SOURCES -->
+<section class="panel" id="srcs">
+<h2>Sources</h2>
+<p class="desc">Where every number comes from.</p>
+<div class="card"><ul class="li">
+<li>Jul–Sep 2026 (Q2 FY27) earnings call: <a href="https://assets.stockscans.in/docs/emm6k7m6jm7lkprojw0wg2h9.pdf">transcript</a> · <a href="https://assets.stockscans.in/docs/idvsji4myrkdrps4vdlee51m.pdf">investor presentation</a> · <a href="https://assets.stockscans.in/docs/422vq1lro8gw52u31s36mj78.pdf">results</a></li>
+<li>Apr–Jun 2026 (Q1 FY27) earnings call: <a href="https://assets.stockscans.in/docs/qifroy4yivxvs2lxmyqwmnw4.pdf">transcript</a> · <a href="https://assets.stockscans.in/docs/t1glahuh38m7727vvt3fwhwh.pdf">presentation</a></li>
+<li>Jan–Mar 2026 (Q4 FY26) earnings call: <a href="https://assets.stockscans.in/docs/auru3q8rglkghyjla85dfdh1.pdf">transcript</a></li>
+<li>CRISIL monitoring-agency report (QIP), Aug 2026: <a href="https://nsearchives.nseindia.com/corporate/PDSL_07082026194341_Ltr_MonitoringAgencyReport_07082026.pdf">NSE filing</a></li>
+<li>StockScans company page (financials, segments, valuation, peers, shareholding, forensic check, growth catalysts): <a href="https://www.stockscans.in/company/NSE:PDSL">stockscans.in</a></li>
+</ul></div>
+<div class="card"><p class="mu" style="font-size:13.5px">Investor meets: the quarterly investor presentations above are the latest investor material. No separate analyst-meet filing was found. This is educational research, not investment advice.</p></div>
+</section>
+</main>
+
+<script>
+var drawn = {};
+var C = {ac:"#f0a500", gr:"#37d39b", rd:"#ff5964", bl:"#5aa9ff", pu:"#b48cff", mu:"#8a94a6", bd:"#17233b"};
+Chart.defaults.color = C.mu;
+Chart.defaults.borderColor = C.bd;
+Chart.defaults.font.family = "'JetBrains Mono', monospace";
+Chart.defaults.font.size = 11;
+function mk(id, cfg){ new Chart(document.getElementById(id), cfg); }
+
+var charts = {
+  snap: function(){
+    mk("c1", {type:"bar", data:{labels:["FY22","FY23","FY24","FY25","FY26","Last 12M"],
+      datasets:[
+        {type:"bar", label:"Sales ₹Cr", data:[8828,10577,10373,12578,13110,14568], backgroundColor:"rgba(90,169,255,.55)", yAxisID:"y"},
+        {type:"line", label:"Profit per ₹100 sales", data:[3.7,4.3,3.8,3.6,2.9,3.3], borderColor:C.ac, backgroundColor:C.ac, tension:.3, yAxisID:"y1"}
+      ]},
+      options:{maintainAspectRatio:false, scales:{y:{position:"left"}, y1:{position:"right", grid:{drawOnChartArea:false}, min:2, max:5}}}});
+  },
+  theme: function(){
+    mk("c2", {type:"doughnut", data:{labels:["Sourcing 7,542","Manufacturing 452"],
+      datasets:[{data:[7542,452], backgroundColor:[C.bl,C.ac], borderColor:"#0a1220"}]},
+      options:{maintainAspectRatio:false, plugins:{legend:{position:"bottom"}}}});
+  },
+  val: function(){
+    mk("c3", {type:"line", data:{labels:["Apr25","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec","Jan26","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov26"],
+      datasets:[{label:"P/E", data:[33.9,39.5,36.1,33.6,30.3,30.6,48.4,47.3,49.0,44.8,42.9,37.2,39.4,38.2,46.2,46.0,44.2,42.3,39.7,44.4], borderColor:C.ac, tension:.25, pointRadius:2},
+        {label:"Typical 42x", data:Array(20).fill(42.4), borderColor:C.mu, borderDash:[5,5], pointRadius:0}]},
+      options:{maintainAspectRatio:false}});
+    mk("c4", {type:"bar", data:{labels:["Bad case","Middle case","Good case","Price today"],
+      datasets:[{label:"Value per share ₹ (estimate)", data:[260,530,860,408], backgroundColor:[C.rd,C.ac,C.gr,C.bl]}]},
+      options:{maintainAspectRatio:false, plugins:{legend:{display:false}}}});
+  },
+  prom: function(){
+    mk("c5", {type:"line", data:{labels:["Dec24","Mar25","Jun25","Sep25","Dec25","Mar26","Jun26","Sep26"],
+      datasets:[
+        {label:"Family", data:[61.52,61.42,61.41,61.41,61.40,61.37,61.37,61.36], borderColor:C.ac},
+        {label:"Individuals", data:[27.59,27.84,28.24,29.26,29.60,29.54,29.66,29.74], borderColor:C.pu},
+        {label:"Foreign funds", data:[5.15,5.00,4.43,3.67,3.23,3.32,3.78,4.13], borderColor:C.rd},
+        {label:"Indian funds", data:[5.74,5.74,5.92,5.66,5.78,5.77,5.19,4.78], borderColor:C.gr}
+      ]}, options:{maintainAspectRatio:false}});
+  },
+  mom: function(){
+    mk("c6", {type:"bar", data:{labels:["1M","3M","6M","1Y","3Y","5Y"],
+      datasets:[
+        {label:"PDS %", data:[22.2,10.3,38.7,0.2,-33.6,35.3], backgroundColor:C.ac},
+        {label:"Nifty 50 %", data:[12.7,6.5,9.1,-1.5,31.0,45.2], backgroundColor:C.bl}
+      ]}, options:{maintainAspectRatio:false}});
+  }
+};
+
+function show(t){
+  document.querySelectorAll("#tabs button").forEach(function(b){
+    var on = b.getAttribute("data-t") === t;
+    b.classList.toggle("on", on);
+    if(on){ b.scrollIntoView({inline:"center", block:"nearest", behavior:"smooth"}); }
+  });
+  document.querySelectorAll(".panel").forEach(function(p){ p.classList.toggle("on", p.id === t); });
+  window.scrollTo({top:0, behavior:"instant"});
+  if(charts[t] && !drawn[t]){ drawn[t] = true; charts[t](); }
+}
+document.querySelectorAll("#tabs button").forEach(function(b){ b.addEventListener("click", function(){ show(b.getAttribute("data-t")); }); });
+document.querySelectorAll(".next").forEach(function(b){ b.addEventListener("click", function(){ show(b.getAttribute("data-go")); }); });
+show("snap");
+</script>
+</body>
+</html>
