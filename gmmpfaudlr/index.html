@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- r2r-build:5a450001c36e4a4e -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GMM Pfaudler — Beginner-Friendly Deep Dive (Nov 2026)</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#04080f;--card:#0a1220;--bd:#17233b;--ac:#f0a500;--tx:#e8edf6;--mu:#8a94a6;--fa:#5a6577;--rd:#ff5964;--gr:#37d39b;--bl:#5aa9ff;--pu:#b48cff}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-padding-top:60px}
+body{background:var(--bg);color:var(--tx);font-family:'DM Sans',sans-serif;font-size:15.5px;line-height:1.6}
+nav{position:sticky;top:0;z-index:100;background:rgba(4,8,15,.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--bd)}
+.brand{font-family:Syne;font-weight:800;font-size:14px;padding:9px 16px 0;color:var(--tx)}
+.brand span{color:var(--ac)}
+.tabs{display:flex;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:0 0 auto;background:none;border:none;color:var(--mu);font-family:'JetBrains Mono',monospace;font-size:12.5px;padding:10px 14px 12px;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+.tabs button.on{color:var(--ac);border-bottom-color:var(--ac)}
+@media(min-width:900px){.tabs{justify-content:center}.brand{text-align:center}.tabs button{padding:12px 22px 14px}}
+main{max-width:1100px;margin:auto;padding:14px 16px 60px}
+.panel{display:none}.panel.on{display:block;animation:f .25s}
+@keyframes f{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+h2{font-family:Syne;font-weight:700;font-size:21px;margin:2px 0 2px}
+.desc{color:var(--mu);font-size:14px;margin-bottom:14px}
+h3{font-family:Syne;font-weight:700;font-size:16px;margin-bottom:8px;color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:14px}
+.grid2{display:grid;gap:14px}@media(min-width:850px){.grid2{grid-template-columns:1fr 1fr}}
+.call{border-left:4px solid var(--ac);background:rgba(240,165,0,.08);padding:12px 14px;border-radius:0 10px 10px 0;margin-bottom:14px}
+.call.r{border-color:var(--rd);background:rgba(255,89,100,.08)}.call.g{border-color:var(--gr);background:rgba(55,211,155,.08)}
+.word{font-size:13px;color:var(--mu);background:rgba(90,169,255,.07);border:1px dashed rgba(90,169,255,.35);border-radius:10px;padding:9px 12px;margin-bottom:14px}
+.word b{color:var(--bl)}
+ul.li{padding-left:18px}ul.li li{margin-bottom:8px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:500px;font-size:13.5px}
+th,td{padding:8px 9px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}
+th{color:var(--mu);font-family:'JetBrains Mono',monospace;font-weight:600;font-size:11.5px;text-transform:uppercase}
+td.n,th.n{text-align:right;font-family:'JetBrains Mono',monospace;white-space:nowrap}
+.pos{color:var(--gr)}.neg{color:var(--rd)}.amb{color:var(--ac)}.mu{color:var(--mu)}
+.tag{font-family:'JetBrains Mono',monospace;font-size:10.5px;padding:2px 7px;border-radius:6px;white-space:nowrap}
+.t-h{background:rgba(55,211,155,.15);color:var(--gr)}.t-m{background:rgba(90,169,255,.15);color:var(--bl)}.t-o{background:rgba(180,140,255,.15);color:var(--pu)}
+.t-hi{background:rgba(255,89,100,.15);color:var(--rd)}.t-me{background:rgba(240,165,0,.15);color:var(--ac)}
+.src{font-size:11.5px;color:var(--fa);font-family:'JetBrains Mono',monospace;margin-top:8px}
+.cbox{position:relative;height:260px}
+.chk{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--bd);font-size:14px}
+.chk b{font-family:'JetBrains Mono',monospace;font-size:13px;text-align:right}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+.bdg{font-family:'JetBrains Mono',monospace;font-size:11.5px;padding:5px 10px;border-radius:20px;border:1px solid}
+.b-am{color:var(--ac);border-color:var(--ac)}.b-gr{color:var(--gr);border-color:var(--gr)}.b-rd{color:var(--rd);border-color:var(--rd)}.b-bl{color:var(--bl);border-color:var(--bl)}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+@media(min-width:700px){.kpis{grid-template-columns:repeat(4,1fr)}}
+.kpi{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px}
+.kpi .l{font-size:11px;color:var(--mu);font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.4px}
+.kpi .v{font-family:'JetBrains Mono',monospace;font-size:19px;font-weight:600;margin-top:3px}
+.kpi .n{font-size:12px;color:var(--fa)}
+.next{display:block;width:100%;margin-top:6px;background:var(--card);border:1px solid var(--ac);color:var(--ac);font-family:'JetBrains Mono',monospace;font-size:13px;padding:12px;border-radius:12px;cursor:pointer}
+a{color:var(--bl)}
+</style>
+</head>
+<body>
+<nav>
+<div class="brand">GMM Pfaudler <span>· Deep Dive · Nov 2026</span></div>
+<div class="tabs" id="tabs">
+<button class="on" data-t="snap">Snapshot</button>
+<button data-t="theme">1 Theme</button>
+<button data-t="growth">2 Growth</button>
+<button data-t="val">3 Valuation</button>
+<button data-t="prom">4 Promoter</button>
+<button data-t="risk">5 Risks</button>
+<button data-t="mom">6 Momentum</button>
+<button data-t="srcs">Sources</button>
+</div>
+</nav>
+
+<main>
+
+<!-- SNAPSHOT -->
+<section class="panel on" id="snap">
+<h2>The short version</h2>
+<p class="desc">NSE: GMMPFAUDLR · Data as of 20–23 Nov 2026 · Source: StockScans</p>
+<div class="badges">
+<span class="bdg b-am">FIX-UP STORY</span>
+<span class="bdg b-gr">RECORD ORDERS</span>
+<span class="bdg b-bl">UPTREND, TAKING A BREAK</span>
+<span class="bdg b-rd">WATCH OWNER-FAMILY SALARIES</span>
+</div>
+<div class="call"><b>In plain words:</b> Most of this company is healthy and makes good money. But a few factories in Europe are losing money, and the company pays a lot in tax and interest. So very little profit reaches shareholders today. Orders from customers are at an all-time high. If the Europe clean-up works by FY28 (April 2027 – March 2028), profit could rise a lot. If it doesn't, the stock will keep looking expensive.</div>
+
+<div class="kpis">
+<div class="kpi"><div class="l">Share price</div><div class="v">₹1,176</div><div class="n">1-year range ₹735 – ₹1,534</div></div>
+<div class="kpi"><div class="l">Company value</div><div class="v">₹5,288 Cr</div><div class="n">All shares × price (market cap)</div></div>
+<div class="kpi"><div class="l">Sales, last 12 months</div><div class="v">₹3,816 Cr</div><div class="n pos">Up 15.5% from a year ago</div></div>
+<div class="kpi"><div class="l">Profit, last 12 months</div><div class="v amb">₹61 Cr</div><div class="n">Only ₹1.6 kept per ₹100 of sales</div></div>
+<div class="kpi"><div class="l">Operating profit per ₹100 sales</div><div class="v amb">₹10.1</div><div class="n">EBITDA margin; the healthy part earns ₹14–15</div></div>
+<div class="kpi"><div class="l">Price ÷ profit</div><div class="v">82.6x</div><div class="n">P/E; looks high because profit is temporarily low</div></div>
+<div class="kpi"><div class="l">Pending orders</div><div class="v pos">₹2,446 Cr</div><div class="n">Order backlog; highest ever</div></div>
+<div class="kpi"><div class="l">Owner family's share</div><div class="v">25.18%</div><div class="n">Promoter; no shares pledged</div></div>
+</div>
+
+<div class="card"><h3>What does the company do?</h3>
+<p>It builds the large tanks, mixers and pipes that chemical and medicine factories use to make their products. Its best-known product is the <b>glass-lined reactor</b>: a steel tank coated on the inside with glass, so strong acids can't eat through it.</p>
+<p style="margin-top:8px">In 2020–22 the Indian company bought its old foreign parent, <b>Pfaudler</b> (a global brand around 150 years old). So today it has factories in India, Europe, the US, China and Brazil.</p></div>
+
+<div class="card"><h3>Report card: the 6 areas</h3>
+<div class="chk"><span>1 · Theme (is the industry trend helping?)</span><b class="pos">Yes, more and more</b></div>
+<div class="chk"><span>2 · Growth (sales and profit)</span><b class="amb">Sales up, profit stuck</b></div>
+<div class="chk"><span>3 · Valuation (is the price fair?)</span><b class="amb">Fair if FY28 goes well</b></div>
+<div class="chk"><span>4 · Promoter (the owners)</span><b class="amb">Committed, but high pay</b></div>
+<div class="chk"><span>5 · Risks</span><b class="amb">Medium: depends on execution</b></div>
+<div class="chk"><span>6 · Momentum (price trend)</span><b class="amb">Uptrend, but pulling back</b></div>
+</div>
+
+<div class="card"><h3>Sales keep rising; the profit share is shrinking</h3>
+<div class="cbox"><canvas id="c1"></canvas></div>
+<div class="src">Blue bars = yearly sales (₹ Cr). Amber line = operating profit per ₹100 of sales (EBITDA margin). Source: StockScans.</div></div>
+
+<div class="card"><h3>Latest quarter: Jul–Sep 2026 (Q2 FY27)</h3>
+<div class="tw"><table><tr><th>₹ Crore</th><th class="n">Jul–Sep 26</th><th class="n">Apr–Jun 26</th><th class="n">Jul–Sep 25</th><th class="n">vs last year</th></tr>
+<tr><td>Sales</td><td class="n">1,065</td><td class="n">925</td><td class="n">902</td><td class="n pos">+18%</td></tr>
+<tr><td>Operating profit (EBITDA)</td><td class="n">110</td><td class="n">94</td><td class="n">122</td><td class="n neg">−9%</td></tr>
+<tr><td>Kept per ₹100 of sales</td><td class="n">₹10.4</td><td class="n">₹10.1</td><td class="n">₹13.5</td><td class="n neg">lower</td></tr>
+<tr><td>Final profit (PAT)</td><td class="n">35</td><td class="n">22</td><td class="n">38</td><td class="n neg">−7%</td></tr>
+<tr><td>New orders won</td><td class="n">1,198</td><td class="n">1,007</td><td class="n">~881</td><td class="n pos">+36%</td></tr>
+</table></div>
+<p style="margin-top:8px;font-size:14px"><b>Takeaway:</b> sales and orders are strong. Profit is not keeping up yet because the money-losing European units are dragging it down.</p>
+<div class="src">Source: results declared 4 Nov 2026; Q2 FY27 earnings call. The ~881 figure is worked out from "+36%" (estimate).</div></div>
+<button class="next" data-go="theme">Next: 1 · Theme →</button>
+</section>
+
+<!-- THEME -->
+<section class="panel" id="theme">
+<h2>1 · Theme: which trends help it?</h2>
+<p class="desc">A "theme" is a big trend in the economy that brings the company more business.</p>
+<div class="call g"><b>The big shift:</b> Five years ago, 80–90% of orders came from chemical and medicine factories. Today almost half come from <b>new areas</b>: defence, nuclear power, mining and computer chips. When one area is slow, the others keep it busy.</div>
+
+<div class="card"><h3>Trends working in its favour</h3>
+<ul class="li">
+<li><span class="tag t-h">MEDICINES</span> <b>Peptide and weight-loss drugs (GLP-1).</b> Indian drug makers, mainly in Hyderabad, are building new plants for these. GMM won about ₹150 Cr of these orders in ~6 months. Management says this is "only the tip of the iceberg."</li>
+<li><span class="tag t-h">DEFENCE</span> <b>Europe is re-arming.</b> GMM won a ~$30 million (~₹250 Cr) order in Bulgaria for a NATO-backed explosives (TNT) plant. Europe hasn't built one since the 1980s. More enquiries are coming.</li>
+<li><span class="tag t-m">NUCLEAR &amp; POWER</span> A ₹130 Cr nuclear order, work with India's nuclear power company (NPCIL), and its first orders for heat equipment for coal power plants.</li>
+<li><span class="tag t-m">MINING</span> Mixing machines for rare-earth and critical-mineral plants. These metals go into data centres and AI hardware.</li>
+<li><span class="tag t-o">CHIPS</span> Its US unit <b>Edlon</b> makes ultra-clean equipment for chip factories (customers include Micron and Intel). It grew from ~$10M to ~$25M in sales and aims to double or triple.</li>
+</ul></div>
+
+<div class="card"><h3>The trend working against it</h3>
+<p>Chemical companies everywhere, and especially in Europe, are spending very little on new plants. Some European chemical plants are even shutting down. Cheap Chinese products are also hurting Indian chemical makers. Fewer new plants means fewer tanks sold, and that is why the European factories are losing money.</p></div>
+
+<div class="card"><h3>Its 4 businesses (Jul–Sep 2026 sales)</h3>
+<div class="cbox"><canvas id="c2"></canvas></div>
+<div class="tw" style="margin-top:10px"><table><tr><th>Business</th><th>In simple words</th><th class="n">Sales ₹Cr</th><th class="n">Growth</th></tr>
+<tr><td>CRT</td><td>Glass-lined tanks, the original business</td><td class="n">500</td><td class="n">Flat</td></tr>
+<tr><td>PPT</td><td>Mixers and process machines</td><td class="n">331</td><td class="n pos">+34%</td></tr>
+<tr><td>PST</td><td>Complete ready-made plant systems</td><td class="n">142</td><td class="n pos">+57%</td></tr>
+<tr><td>HET</td><td>Heavy custom steel equipment (oil, gas, nuclear)</td><td class="n">92</td><td class="n pos">+38%</td></tr>
+</table></div>
+<div class="src">How much profit each business makes: NOT DISCLOSED in the available data.</div></div>
+<button class="next" data-go="growth">Next: 2 · Growth →</button>
+</section>
+
+<!-- GROWTH -->
+<section class="panel" id="growth">
+<h2>2 · Growth: sales vs profit</h2>
+<p class="desc">Is the company getting bigger, and is profit keeping up?</p>
+<div class="call"><b>The puzzle:</b> Sales have grown almost every year, but final profit fell from ₹214 Cr (FY23) to ₹52 Cr (FY26). The money is leaking in four places: European losses, one-time job-cut costs, interest on loans, and a very high tax rate (about ₹49 of every ₹100 of profit went to tax in FY26).</div>
+<div class="word"><b>Word help:</b> <b>EBITDA</b> = profit from running the business, before interest, tax and wear-and-tear of machines. <b>PAT</b> = final profit left for shareholders. <b>Free cash flow</b> = actual cash left after paying for new machines.</div>
+
+<div class="card"><h3>5 years in numbers (₹ Crore)</h3>
+<div class="tw"><table><tr><th></th><th class="n">FY22</th><th class="n">FY23</th><th class="n">FY24</th><th class="n">FY25</th><th class="n">FY26</th><th class="n">Last 12M</th></tr>
+<tr><td>Sales</td><td class="n">2,541</td><td class="n">3,178</td><td class="n">3,446</td><td class="n">3,199</td><td class="n">3,524</td><td class="n">3,816</td></tr>
+<tr><td>Operating profit (EBITDA)</td><td class="n">284</td><td class="n">431</td><td class="n">476</td><td class="n">361</td><td class="n">403</td><td class="n">384</td></tr>
+<tr><td>One-time costs</td><td class="n">0</td><td class="n">−22</td><td class="n">0</td><td class="n">−48</td><td class="n">−65</td><td class="n">—</td></tr>
+<tr><td>Final profit (PAT)</td><td class="n">75</td><td class="n">214</td><td class="n">171</td><td class="n">49</td><td class="n">52</td><td class="n">61</td></tr>
+<tr><td class="pos">Free cash flow</td><td class="n">108</td><td class="n">161</td><td class="n">221</td><td class="n">318</td><td class="n">367</td><td class="n">—</td></tr>
+</table></div>
+<p style="margin-top:8px;font-size:14px"><b>Good sign:</b> even while reported profit fell, the <b>cash</b> the business brings in kept rising every year. The business itself is fine. Its accounting profit is being squeezed by tax, interest and one-off costs.</p>
+<div class="src">Source: StockScans annual financials.</div></div>
+
+<div class="card"><h3>Orders: what's coming in</h3>
+<ul class="li">
+<li>Jul–Sep 2026 new orders: <b>₹1,198 Cr</b>, the highest ever (+36%). India alone: ₹483 Cr, also a record.</li>
+<li>Pending orders still to be delivered: <b>₹2,446 Cr</b>, also a record. Most will be delivered within 10–12 months.</li>
+<li>The Indian factory is fully booked, and heavy equipment is sold out until about Sept 2027.</li>
+<li>Management says the <b>newer orders are more profitable</b> than the older ones being delivered now.</li>
+</ul></div>
+
+<div class="card"><h3>What could make profit jump</h3>
+<div class="tw"><table><tr><th>What</th><th>What management promised</th><th>When</th><th>Confidence</th></tr>
+<tr><td>Germany stops losing money</td><td>40+ jobs cut; saves ~₹45 Cr a year</td><td>Oct 2026 – Mar 2027, profit in FY28</td><td><span class="tag t-h">HIGH</span></td></tr>
+<tr><td>Lower interest bill</td><td>₹116 Cr of loans repaid in 6 months; cheaper loans planned</td><td>Next 12–18 months</td><td><span class="tag t-h">HIGH</span></td></tr>
+<tr><td>Lower tax</td><td>Cut tax from ~49% to 30% or less by merging some of its 24–25 companies</td><td>FY28</td><td><span class="tag t-m">MEDIUM</span></td></tr>
+<tr><td>Bigger heavy-equipment sales</td><td>Gujarat plant can grow from ₹300 Cr to ₹600–800 Cr with little new spending</td><td>2–3 years</td><td><span class="tag t-m">MEDIUM</span></td></tr>
+<tr><td>Cheaper factory in Poland</td><td>Work shifts from costly Germany and Switzerland to Poland; expansion ready around Mar 2027</td><td>FY28</td><td><span class="tag t-m">MEDIUM</span></td></tr>
+<tr><td>Chips, peptides, defence</td><td>Could become big businesses</td><td>2–3 years</td><td><span class="tag t-o">BONUS</span></td></tr>
+<tr><td>Investor Day</td><td>A detailed plan of the savings is promised "in coming months"</td><td>Soon</td><td><span class="tag t-m">EVENT</span></td></tr>
+</table></div>
+<div class="src">Source: earnings calls Q4 FY26, Q1 FY27, Q2 FY27. "Confidence" is this report's opinion.</div></div>
+
+<div class="card"><h3>Is management keeping its word? (FY27 targets)</h3>
+<div class="tw"><table><tr><th>Promise</th><th>Target</th><th>So far (Apr–Sep 2026)</th><th>Verdict</th></tr>
+<tr><td>Sales growth</td><td>More than 10%</td><td>~17%</td><td class="pos">✓ Yes</td></tr>
+<tr><td>Operating profit per ₹100</td><td>₹10–11</td><td>₹10.1–10.4</td><td class="amb">Just about</td></tr>
+<tr><td>Healthy-part profit per ₹100</td><td>₹14–15</td><td>₹15.9</td><td class="pos">✓ Yes</td></tr>
+<tr><td>Repay loans</td><td>~€7M</td><td>₹116 Cr repaid</td><td class="pos">✓ Yes</td></tr>
+<tr><td>Whole company at ₹15 per ₹100</td><td>No date given</td><td>₹10.4</td><td class="neg">Not yet</td></tr>
+</table></div>
+<p class="mu" style="margin-top:8px;font-size:13.5px">One small miss: a 3-year plan promised for Aug–Sep 2026 has been pushed to a later "Investor Day."</p></div>
+<button class="next" data-go="val">Next: 3 · Valuation →</button>
+</section>
+
+<!-- VALUATION -->
+<section class="panel" id="val">
+<h2>3 · Valuation: is the price fair?</h2>
+<p class="desc">Comparing the share price with what the company earns.</p>
+<div class="word"><b>Word help:</b> <b>P/E</b> = share price ÷ profit per share. 80x means you pay ₹80 for every ₹1 of yearly profit. <b>EV/EBITDA</b> = company value (including debt) ÷ operating profit. It ignores tax and interest, which is fairer here because those are temporarily high.</div>
+<div class="call"><b>Two different pictures:</b> On today's tiny profit the stock looks expensive (P/E 82.6x). On operating profit it looks <b>cheap next to similar companies</b>: 15.4x, against 26x and 47x for its two closest rivals.</div>
+
+<div class="card"><h3>Today vs its own past</h3>
+<div class="tw"><table><tr><th>Measure</th><th class="n">Now</th><th class="n">3-yr typical</th><th class="n">5-yr typical</th><th class="n">Industry</th></tr>
+<tr><td>Price ÷ profit (P/E)</td><td class="n">82.6x</td><td class="n">48.9x</td><td class="n">65.4x</td><td class="n">77.0x</td></tr>
+<tr><td>Value ÷ operating profit (EV/EBITDA)</td><td class="n">15.4x</td><td class="n">13.0x</td><td class="n">13.0x</td><td class="n">26.1x</td></tr>
+<tr><td>Price ÷ book value (P/B)</td><td class="n">4.1x</td><td class="n">4.0x</td><td class="n">4.0x</td><td class="n">5.2x</td></tr>
+<tr><td>Cash yield (FCF yield)</td><td class="n">6.9%</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
+</table></div>
+<p style="margin-top:8px;font-size:14px">A 6.9% cash yield means: for every ₹100 you pay for the shares, the business produces about ₹6.9 of spare cash a year. That's strong, and it tells you the real earning power is higher than reported profit suggests.</p></div>
+
+<div class="card"><h3>P/E over the last 1.6 years</h3><div class="cbox"><canvas id="c3"></canvas></div>
+<div class="src">The spike to 200x+ in Feb–Apr 2026 happened because profit collapsed, not because the price shot up. Dashed line = typical level (66x).</div></div>
+
+<div class="card"><h3>Compared with rivals</h3>
+<div class="tw"><table><tr><th>Company</th><th class="n">Value ₹Cr</th><th class="n">P/E</th><th class="n">EV/EBITDA</th><th class="n">Profit per ₹100</th><th class="n">Sales growth</th><th class="n">1-yr return</th></tr>
+<tr><td>Standard Engg Tech</td><td class="n">7,132</td><td class="n">77x</td><td class="n">47x</td><td class="n">₹15.8</td><td class="n">45%</td><td class="n pos">+117%</td></tr>
+<tr style="background:rgba(240,165,0,.07)"><td><b>GMM Pfaudler</b></td><td class="n">5,288</td><td class="n">83x</td><td class="n">15x</td><td class="n">₹10.1</td><td class="n">16%</td><td class="n neg">−5%</td></tr>
+<tr><td>HLE Glascoat</td><td class="n">2,850</td><td class="n">74x</td><td class="n">26x</td><td class="n">₹8.9</td><td class="n">14%</td><td class="n neg">−15%</td></tr>
+</table></div>
+<div class="src">Source: StockScans peers. GMM is the only one of the three with factories around the world.</div></div>
+
+<div class="card"><h3>What could the share be worth by FY28? (my estimate)</h3>
+<div class="cbox"><canvas id="c4"></canvas></div>
+<div class="tw" style="margin-top:10px"><table><tr><th>Scenario</th><th>What happens</th><th class="n">Profit/share</th><th class="n">P/E used</th><th class="n">Value/share</th></tr>
+<tr><td class="neg">Bad case</td><td>Europe fix stalls; ₹11 profit per ₹100; tax stays high</td><td class="n">₹32</td><td class="n">25x</td><td class="n">~₹800</td></tr>
+<tr><td class="amb">Middle case</td><td>Plans mostly work; ₹13 per ₹100; tax 30%</td><td class="n">₹50</td><td class="n">30x</td><td class="n">~₹1,490</td></tr>
+<tr><td class="pos">Good case</td><td>Hits the ₹15 per ₹100 target; tax 30%</td><td class="n">₹66</td><td class="n">35x</td><td class="n">~₹2,310</td></tr>
+</table></div>
+<p class="src">These are MY ESTIMATES, not company guidance. Assumes sales of ~₹4,450–4,500 Cr in FY28 (about 12% growth a year), interest plus machine wear-and-tear of ₹270–290 Cr, and 4.5 Cr shares. Today's price is ₹1,176. For reference, a broker's "Buy" report (BusinessLine, 18 Nov 2026) has a target of ₹1,973.</p></div>
+<button class="next" data-go="prom">Next: 4 · Promoter →</button>
+</section>
+
+<!-- PROMOTER -->
+<section class="panel" id="prom">
+<h2>4 · Promoter: who runs it?</h2>
+<p class="desc">The "promoter" is the founding family that controls the company.</p>
+<div class="grid2">
+<div class="card"><h3>The Patel family</h3>
+<ul class="li">
+<li>The company started in Gujarat in 1962. The Patel family runs it. <b>Tarak Patel</b> is Managing Director.</li>
+<li><b>Gregory Gelhaus</b>, Tarak's brother-in-law, became Group CEO in May 2026. He comes from a firm that fixes struggling companies.</li>
+<li><b>Track record:</b> the family turned a small Indian company into the owner of its own global parent, Pfaudler. That was a bold move, and it paid off well in FY23–24.</li>
+<li>A new finance chief (CFO) has joined, and one top overseas post was removed to save cost.</li>
+</ul></div>
+<div class="card"><h3>Ownership</h3>
+<div class="chk"><span>Family stake</span><b>25.18%, unchanged</b></div>
+<div class="chk"><span>Shares pledged for loans</span><b class="pos">0% ✓</b></div>
+<div class="chk"><span>Family selling in market?</span><b class="pos">No, only transfers among themselves</b></div>
+<div class="chk"><span>Big outside investors</span><b>HDFC Small Cap 9.7%, Petunia 8.3%, Amansa 6.9%</b></div>
+<p class="mu" style="font-size:13.5px;margin-top:8px">25% is a low stake for an Indian promoter, but no pledging and no selling are good signs.</p></div>
+</div>
+
+<div class="card"><h3>Foreign funds selling, Indian funds buying (% of shares)</h3><div class="cbox"><canvas id="c5"></canvas></div>
+<div class="src">Over 2 years, foreign funds (FII) cut their stake from 19.7% to 13.2%. Indian funds (DII) raised theirs from 14.5% to 19.2%. New buyers include Invesco Contra, Bandhan Small Cap and Persistence Capital (bought ₹29.7 Cr of shares at ₹1,236 in Sep 2026).</div></div>
+
+<div class="call r"><b>Red flags to watch (governance):</b>
+<ul class="li" style="margin-top:6px">
+<li>The MD's salary went from ₹4.2 Cr to ₹7.4 Cr in 5 years. In 2023, <b>43% of big institutional investors voted against</b> it.</li>
+<li>The new Group CEO (a family member) was given <b>₹17 Cr</b> pay <i>before</i> shareholders approved it.</li>
+<li>The company has reported "one-time" costs in <b>every one of the last 6 years</b>. When one-offs keep repeating, they aren't really one-offs.</li>
+<li>₹230 Cr of "goodwill" (the extra paid when buying companies) sits on the books. It would hurt profit if it ever had to be written off.</li>
+</ul>
+<p style="margin-top:6px"><b>On the positive side:</b> cash from operations was higher than reported profit every year, and the auditor change was routine and approved by 99.99% of shareholders.</p></div>
+<button class="next" data-go="risk">Next: 5 · Risks →</button>
+</section>
+
+<!-- RISKS -->
+<section class="panel" id="risk">
+<h2>5 · Risks: what could go wrong?</h2>
+<p class="desc">Biggest risks first.</p>
+<div class="card"><div class="tw"><table><tr><th>Risk</th><th>In simple words</th><th>Level</th></tr>
+<tr><td>Europe fix gets delayed</td><td>European units lost ₹43 Cr in 6 months. The savings are only expected next year, and none are visible yet.</td><td><span class="tag t-hi">HIGH</span></td></tr>
+<tr><td>Tax and interest keep eating profit</td><td>Untangling 24–25 group companies is slow. Management admits it "takes long."</td><td><span class="tag t-hi">HIGH</span></td></tr>
+<tr><td>Chemical makers keep holding back</td><td>The original tank business (nearly half of sales) isn't growing.</td><td><span class="tag t-me">MEDIUM</span></td></tr>
+<tr><td>Family pay and governance</td><td>Investors may refuse to pay a high price for the shares until this improves.</td><td><span class="tag t-me">MEDIUM</span></td></tr>
+<tr><td>Lower-margin growth</td><td>The fastest-growing unit (heavy equipment) earns thinner profits.</td><td><span class="tag t-me">MEDIUM</span></td></tr>
+<tr><td>Bumpy orders</td><td>Big one-off orders make some quarters look great and others weak.</td><td><span class="tag t-me">MEDIUM</span></td></tr>
+<tr><td>Currency and pensions</td><td>Earns in euros, Swiss francs and dollars. Old European pension promises remain.</td><td><span class="tag t-me">LOW–MED</span></td></tr>
+</table></div></div>
+
+<div class="card"><h3>Credit rating: how safe are its loans?</h3>
+<div class="word" style="margin-bottom:10px"><b>Word help:</b> a credit rating is like a credit score for a company. "AA-" is high quality; banks see it as very safe to lend to.</div>
+<div class="chk"><span>CRISIL (June 2025)</span><b>AA- / Stable</b></div>
+<div class="chk"><span>What changed</span><b class="neg">Outlook lowered from "Positive" to "Stable"</b></div>
+<div class="chk"><span>ICRA (2022)</span><b>AA- / Stable</b></div>
+<p style="margin-top:10px;font-size:14px"><b>Why:</b> CRISIL said demand from customer industries had slowed, so growth would be limited for a while. It still praised the company's market leadership, experienced management and healthy finances.</p>
+<p style="margin-top:6px;font-size:14px"><b>Could be downgraded if:</b> sales fall more than 10% <i>and</i> operating profit stays below ₹11 per ₹100. Profit is below ₹11 now, but sales are rising, so only half of that condition is met.</p>
+<p class="src">No newer rating found in filings between Nov 2025 and Nov 2026.</p></div>
+
+<div class="call g"><b>Debt is not the worry:</b> Net debt (loans minus cash) has fallen from ₹601 Cr to ₹250 Cr. That is small for a company generating ₹367 Cr of spare cash a year. The problem is how the debt is structured, not how much there is.</div>
+<button class="next" data-go="mom">Next: 6 · Momentum →</button>
+</section>
+
+<!-- MOMENTUM -->
+<section class="panel" id="mom">
+<h2>6 · Momentum: is it in Stage 2?</h2>
+<p class="desc">Stage 2 means the price is in a healthy uptrend.</p>
+<div class="word"><b>Word help:</b> a <b>200-day average (200-DMA)</b> is the average price over the last 200 trading days. It shows the long-term direction. The <b>50-DMA</b> shows the short-term direction. <b>RSI</b> runs from 0 to 100 and shows buying strength: above 60 is strong, below 40 is weak.</div>
+<div class="call"><b>Answer: Yes, Stage 2, but it's taking a breather.</b> The long-term uptrend is intact, but the price has dipped below its short-term average.<br><br>
+👉 A move back <b>above ~₹1,311</b> would signal the uptrend has restarted.<br>
+👉 A fall toward <b>~₹1,000</b> would put the uptrend in danger.</div>
+
+<div class="card"><h3>Checklist (20 Nov 2026)</h3>
+<div class="chk"><span>Price (₹1,176) above long-term average (₹997)?</span><b class="pos">✓ Yes, 18% above</b></div>
+<div class="chk"><span>Short-term average (₹1,311) above long-term average?</span><b class="pos">✓ Yes</b></div>
+<div class="chk"><span>Long-term average rising?</span><b class="pos">✓ Likely (price up 36% in 6 months)</b></div>
+<div class="chk"><span>Price above short-term average?</span><b class="neg">✗ No, 10% below</b></div>
+<div class="chk"><span>At least 30% above the 1-year low (₹735)?</span><b class="pos">✓ Yes, 60% above</b></div>
+<div class="chk"><span>Within 25% of the 1-year high (₹1,534)?</span><b class="amb">✓ Just, 23% below</b></div>
+<div class="chk"><span>Buying strength (RSI)</span><b class="amb">44, on the weak side</b></div>
+</div>
+
+<div class="card"><h3>How the stock did vs Nifty 50</h3><div class="cbox"><canvas id="c6"></canvas></div>
+<div class="src">Over 5 years the stock is down 25% while the Nifty is up 45%. At its worst (Sep 2022 to Jun 2026) it fell 64%. The recent 6-month bounce (+36%) is the start of a recovery.</div></div>
+<button class="next" data-go="srcs">Next: Sources →</button>
+</section>
+
+<!-- SOURCES -->
+<section class="panel" id="srcs">
+<h2>Sources</h2>
+<p class="desc">Where every number comes from.</p>
+<div class="card"><ul class="li">
+<li>Jul–Sep 2026 (Q2 FY27) earnings call: <a href="https://assets.stockscans.in/docs/vack7qy685n7sy7y0b56r06y.pdf">transcript</a> · <a href="https://assets.stockscans.in/docs/33gca7g8ifc4vu2c865ze4mv.pdf">presentation</a> · <a href="https://assets.stockscans.in/docs/92rg876blhceypb69e8gg9rx.pdf">results</a></li>
+<li>Apr–Jun 2026 (Q1 FY27) earnings call: <a href="https://assets.stockscans.in/docs/6fwqb8f23mxl1wkrfjg0srmi.pdf">transcript</a></li>
+<li>Jan–Mar 2026 (Q4 FY26) earnings call: <a href="https://assets.stockscans.in/docs/tqucltyccgrd2lfjbwxq07qi.pdf">transcript</a></li>
+<li>CRISIL rating, 19 Jun 2025: <a href="https://assets.stockscans.in/docs/a8qfv1bfy1m9x11g9n96xnsv.pdf">filing</a></li>
+<li>ICRA rating, Aug 2022: <a href="https://assets.stockscans.in/docs/v7zjhz9w4curaimbssgcl46n.pdf">filing</a></li>
+<li>BusinessLine broker's call, 18 Nov 2026: <a href="https://www.thehindubusinessline.com/markets/brokers-call-gmm-pfaudler-buy/article71715504.ece">article</a></li>
+<li>StockScans company page (financials, valuation, rivals, shareholding, governance check): <a href="https://www.stockscans.in/company/NSE:GMMPFAUDLR">stockscans.in</a></li>
+</ul></div>
+<div class="card"><p class="mu" style="font-size:13.5px">The promised Investor Day had not happened as of the Nov 2026 call, and no separate investor-meet filing was found since Jun 2026. This is educational research, not investment advice.</p></div>
+</section>
+</main>
+
+<script>
+var drawn = {};
+var C = {ac:"#f0a500", gr:"#37d39b", rd:"#ff5964", bl:"#5aa9ff", pu:"#b48cff", mu:"#8a94a6", bd:"#17233b"};
+Chart.defaults.color = C.mu;
+Chart.defaults.borderColor = C.bd;
+Chart.defaults.font.family = "'JetBrains Mono', monospace";
+Chart.defaults.font.size = 11;
+function mk(id, cfg){ new Chart(document.getElementById(id), cfg); }
+
+var charts = {
+  snap: function(){
+    mk("c1", {type:"bar", data:{labels:["FY22","FY23","FY24","FY25","FY26","Last 12M"],
+      datasets:[
+        {type:"bar", label:"Sales ₹Cr", data:[2541,3178,3446,3199,3524,3816], backgroundColor:"rgba(90,169,255,.55)", yAxisID:"y"},
+        {type:"line", label:"Profit per ₹100 sales", data:[11.2,13.6,13.8,11.3,11.4,10.1], borderColor:C.ac, backgroundColor:C.ac, tension:.3, yAxisID:"y1"}
+      ]},
+      options:{maintainAspectRatio:false, scales:{y:{position:"left"}, y1:{position:"right", grid:{drawOnChartArea:false}, min:8, max:16}}}});
+  },
+  theme: function(){
+    mk("c2", {type:"doughnut", data:{labels:["Glass-lined tanks 500","Mixers 331","Plant systems 142","Heavy equipment 92"],
+      datasets:[{data:[500,331,142,92], backgroundColor:[C.bl,C.ac,C.pu,C.gr], borderColor:"#0a1220"}]},
+      options:{maintainAspectRatio:false, plugins:{legend:{position:"bottom"}}}});
+  },
+  val: function(){
+    mk("c3", {type:"line", data:{labels:["Apr25","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec","Jan26","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov26"],
+      datasets:[{label:"P/E", data:[43.3,76.7,80.7,89.6,61.5,55.3,67.3,44.9,72.5,65.3,238.0,206.6,231.8,58.0,59.7,65.4,64.9,91.3,75.7,82.6], borderColor:C.ac, tension:.25, pointRadius:2},
+        {label:"Typical 66x", data:Array(20).fill(66.1), borderColor:C.mu, borderDash:[5,5], pointRadius:0}]},
+      options:{maintainAspectRatio:false}});
+    mk("c4", {type:"bar", data:{labels:["Bad case","Middle case","Good case","Price today"],
+      datasets:[{label:"Value per share ₹ (estimate)", data:[800,1490,2310,1176], backgroundColor:[C.rd,C.ac,C.gr,C.bl]}]},
+      options:{maintainAspectRatio:false, plugins:{legend:{display:false}}}});
+  },
+  prom: function(){
+    mk("c5", {type:"line", data:{labels:["Dec24","Mar25","Jun25","Sep25","Dec25","Mar26","Jun26","Sep26"],
+      datasets:[
+        {label:"Family", data:[25.18,25.18,25.18,25.18,25.18,25.18,25.18,25.18], borderColor:C.ac},
+        {label:"Foreign funds", data:[19.67,20.75,21.02,20.77,17.73,17.15,14.39,13.22], borderColor:C.rd},
+        {label:"Indian funds", data:[14.45,15.43,15.75,16.21,16.30,17.59,18.42,19.15], borderColor:C.gr}
+      ]}, options:{maintainAspectRatio:false}});
+  },
+  mom: function(){
+    mk("c6", {type:"bar", data:{labels:["1M","3M","6M","1Y","3Y","5Y"],
+      datasets:[
+        {label:"GMM Pfaudler %", data:[-8.7,15.5,36.2,-5.2,-25.6,-25.2], backgroundColor:C.ac},
+        {label:"Nifty 50 %", data:[12.7,6.5,9.1,-1.5,31.0,45.2], backgroundColor:C.bl}
+      ]}, options:{maintainAspectRatio:false}});
+  }
+};
+
+function show(t){
+  document.querySelectorAll("#tabs button").forEach(function(b){
+    var on = b.getAttribute("data-t") === t;
+    b.classList.toggle("on", on);
+    if(on){ b.scrollIntoView({inline:"center", block:"nearest", behavior:"smooth"}); }
+  });
+  document.querySelectorAll(".panel").forEach(function(p){ p.classList.toggle("on", p.id === t); });
+  window.scrollTo({top:0, behavior:"instant"});
+  if(charts[t] && !drawn[t]){ drawn[t] = true; charts[t](); }
+}
+document.querySelectorAll("#tabs button").forEach(function(b){ b.addEventListener("click", function(){ show(b.getAttribute("data-t")); }); });
+document.querySelectorAll(".next").forEach(function(b){ b.addEventListener("click", function(){ show(b.getAttribute("data-go")); }); });
+show("snap");
+</script>
+</body>
+</html>
